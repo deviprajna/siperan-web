@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\Room;
 use App\Services\BookingService;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -46,8 +47,46 @@ class BookingController extends Controller
             throw $e;
         }
 
-        // TODO: ganti ke bookings.index setelah method index dibuat
-        return redirect()->route('monitoring.index')
+        return redirect()->route('bookings.index')
             ->with('success', 'Pengajuan berhasil dikirim dan menunggu verifikasi admin.');
+    }
+    
+    public function index(Request $request)
+    {
+        Gate::authorize('viewAny', Booking::class);
+
+        $bookings = Booking::with(['room', 'organization'])
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->paginate(10);
+
+        return view('bookings.index', compact('bookings'));
+    }
+
+    public function show(Booking $booking)
+    {
+        Gate::authorize('view', $booking);
+
+        $booking->load(['room', 'organization', 'user', 'facilities', 'processor']);
+
+        return view('bookings.show', compact('booking'));
+    }
+
+    public function cancel(Booking $booking, BookingService $service): RedirectResponse
+    {
+        Gate::authorize('cancel', $booking);
+
+        $service->cancel($booking);
+
+        return back()->with('success', 'Pengajuan berhasil dibatalkan.');
+    }
+
+    public function letter(Booking $booking)
+    {
+        Gate::authorize('viewLetter', $booking);
+
+        abort_unless($booking->letter_file && Storage::disk('public')->exists($booking->letter_file), 404);
+
+        return Storage::disk('public')->response($booking->letter_file);
     }
 }
