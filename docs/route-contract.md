@@ -43,11 +43,12 @@ Catatan role:
 - `$roomTypes`: array `value => label`
 
 ### `bookings.create`
-- `$organizations`: organisasi tempat user menjabat aktif (bukan `anggota`). Kosong untuk guru tanpa organisasi.
+- `$organizations`: hasil `User::organizationsForBooking()`. Boleh kosong (siswa tanpa jabatan, anggota biasa, guru); itu normal.
 - `$rooms`: ruangan aktif
 - `$facilities`: `id`, `name`, `stock`
 - `$rules`: `open`, `close`, `min_days_before`, `max_duration_hours`
 - Field form: `organization_id`, `room_id`, `booking_date`, `start_time`, `end_time`, `event_name`, `purpose`, `participants`, `facilities[<id>]` (jumlah), `letter_file` (file)
+- `organization_id` bersifat **opsional**. Kosong berarti peminjaman atas nama pribadi. Dropdown organisasi harus punya pilihan "Atas nama pribadi".
 - Galat validasi lewat `$errors` Laravel standar. Form harus `enctype="multipart/form-data"`.
 
 ### `bookings.index` / `bookings.show` / `admin.verifications.*`
