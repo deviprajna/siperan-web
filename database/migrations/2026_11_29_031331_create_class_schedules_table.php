@@ -6,20 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('class_schedules', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('room_id')->constrained('rooms')->cascadeOnDelete();
+            $table->unsignedTinyInteger('day_of_week');
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->string('class_name', 50);
+            $table->string('subject', 100);
+            $table->string('teacher');
+            $table->string('academic_year', 20);
             $table->timestamps();
+
+            $table->index(['room_id', 'day_of_week']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('class_schedules');
