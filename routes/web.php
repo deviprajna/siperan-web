@@ -26,4 +26,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/bookings/{booking}/letter', [BookingController::class, 'letter'])->name('bookings.letter');
 });
 
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin/verifications')
+    ->name('admin.verifications.')
+    ->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\VerificationController::class, 'index'])->name('index');
+        Route::get('/{booking}', [\App\Http\Controllers\Admin\VerificationController::class, 'show'])->name('show');
+        Route::patch('/{booking}/approve', [\App\Http\Controllers\Admin\VerificationController::class, 'approve'])->name('approve');
+        Route::patch('/{booking}/reject', [\App\Http\Controllers\Admin\VerificationController::class, 'reject'])->name('reject');
+    });
+
 require __DIR__.'/auth.php';
