@@ -68,6 +68,7 @@ class UserSeeder extends Seeder
             ['name' => 'Dimas Aditya', 'identity_number' => '20260006', 'email' => 'dimas.aditya@smknm.sch.id'],
             ['name' => 'Putri Handayani', 'identity_number' => '20260007', 'email' => 'putri.handayani@smknm.sch.id'],
             ['name' => 'Rendi Setiawan', 'identity_number' => '20260008', 'email' => 'rendi.setiawan@smknm.sch.id'],
+            ['name' => 'Bima Pratama', 'identity_number' => '20260009', 'email' => 'bima.pratama@smknm.sch.id'],
         ];
 
         foreach ($siswas as $siswa) {

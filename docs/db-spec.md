@@ -10,7 +10,7 @@ Seluruh enum disimpan di `app/Enums/` dan kolom di database bertipe `string(20)`
 | :--- | :--- | :--- |
 | `App\Enums\UserRole` | `siswa`, `guru`, `admin`, `kepsek` | Default kolom `users.role`: `siswa` |
 | `App\Enums\OrganizationType` | `osis`, `ekskul`, `mpk`, `lainnya` | Jenis organisasi/ekstrakurikuler |
-| `App\Enums\OrganizationPosition` | `ketua`, `wakil`, `sekretaris`, `bendahara`, `anggota` | `anggota` tidak dapat mengajukan peminjaman |
+| `App\Enums\OrganizationPosition` | `ketua`, `wakil`, `sekretaris`, `bendahara`, `anggota` | `anggota` tidak dapat mengajukan peminjaman atas nama organisasi |
 | `App\Enums\RoomType` | `kelas`, `lab`, `aula`, `lapangan`, `ruang_rapat` | Kategori ruangan |
 | `App\Enums\BookingStatus` | `pending`, `approved`, `rejected`, `cancelled`, `finished` | Default kolom `bookings.status`: `pending` |
 
@@ -178,7 +178,7 @@ Menyimpan rentang tanggal pemblokiran ruangan (hari libur, ujian, perawatan).
 
 ## 3. Ringkasan Relasi Model Eloquent
 
-- `User`: `advisedOrganizations()` (HasMany), `organizationMemberships()` (HasMany), `organizations()` (BelongsToMany via `organization_members`), `bookings()` (HasMany), `processedBookings()` (HasMany). Helper: `hasRole(...)`, `isActiveOfficer()`.
+- `User`: `advisedOrganizations()` (HasMany), `organizationMemberships()` (HasMany), `organizations()` (BelongsToMany via `organization_members`), `bookings()` (HasMany), `processedBookings()` (HasMany). Helper: `hasRole(...)`, `isActiveOfficer()`, `canSubmitBooking()`, `organizationsForBooking()`.
 - `Organization`: `advisor()` (BelongsTo `User`), `members()` (HasMany `OrganizationMember`), `users()` (BelongsToMany `User`), `bookings()` (HasMany `Booking`).
 - `OrganizationMember`: `user()` (BelongsTo), `organization()` (BelongsTo).
 - `Room`: `classSchedules()` (HasMany), `bookings()` (HasMany), `blockedDates()` (HasMany).
@@ -187,3 +187,14 @@ Menyimpan rentang tanggal pemblokiran ruangan (hari libur, ujian, perawatan).
 - `Facility`: `bookingFacilities()` (HasMany), `bookings()` (BelongsToMany via `booking_facilities`).
 - `BookingFacility`: `booking()` (BelongsTo), `facility()` (BelongsTo).
 - `BlockedDate`: `room()` (BelongsTo).
+
+---
+
+## 4. Aturan Siapa Boleh Mengajukan Peminjaman
+
+- **Tidak ada perubahan skema**: kolom `bookings.organization_id` sudah `nullable` sejak migrasi awal.
+- **Semua `siswa` dan `guru`** boleh mengajukan peminjaman untuk **semua tipe ruangan** (`kelas`, `lab`, `aula`, `lapangan`, `ruang_rapat`), baik memiliki jabatan organisasi maupun tidak (`User::canSubmitBooking()`).
+- **Kasus 4 (baru)**: siswa tanpa jabatan maupun anggota biasa (`anggota`) tetap diperbolehkan meminjam semua tipe ruangan **atas nama pribadi** (`organization_id = null`).
+- **Mengatasnamakan organisasi**: bersifat opsional dan hanya diizinkan apabila pengguna memiliki keanggotaan aktif (`is_active = true`, `period_end` `null` atau belum lewat, organisasi aktif) dengan jabatan yang lolos `OrganizationPosition::canSubmitBooking()` (diperoleh melalui `User::organizationsForBooking()`).
+- **Role `admin` dan `kepsek`**: tidak mengajukan peminjaman ruangan (`canSubmitBooking()` mengembalikan `false`, perilaku lama tetap).
+- **Kejelasan tujuan kegiatan**: syarat utama peminjaman adalah tujuan kegiatan (`purpose`) yang jelas; validasi dan pemeriksaan kejelasan tujuan dilakukan di lapisan booking (Form Request / verifikasi admin), bukan di lapisan model atau database.

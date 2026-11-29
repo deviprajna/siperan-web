@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -89,5 +90,34 @@ class User extends Authenticatable
             })
             ->whereHas('organization', fn (Builder $query) => $query->where('is_active', true))
             ->exists();
+    }
+
+    public function canSubmitBooking(): bool
+    {
+        return $this->hasRole(UserRole::Siswa, UserRole::Guru);
+    }
+
+    /**
+     * @return Collection<int, Organization>
+     */
+    public function organizationsForBooking(): Collection
+    {
+        $eligiblePositions = array_map(
+            fn (OrganizationPosition $position): string => $position->value,
+            array_filter(
+                OrganizationPosition::cases(),
+                fn (OrganizationPosition $position): bool => $position->canSubmitBooking(),
+            ),
+        );
+
+        return $this->organizations()
+            ->where('organizations.is_active', true)
+            ->wherePivot('is_active', true)
+            ->wherePivotIn('position', $eligiblePositions)
+            ->where(function (Builder $query): void {
+                $query->whereNull('organization_members.period_end')
+                    ->orWhereDate('organization_members.period_end', '>=', now()->toDateString());
+            })
+            ->get();
     }
 }
