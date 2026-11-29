@@ -10,6 +10,9 @@ enum OrganizationPosition: string
     case Bendahara = 'bendahara';
     case Anggota = 'anggota';
 
+    /**
+     * Menentukan apakah jabatan boleh mengajukan peminjaman atas nama organisasi.
+     */
     public function canSubmitBooking(): bool
     {
         return $this !== self::Anggota;

@@ -18,6 +18,7 @@ class BookingSeeder extends Seeder
     {
         $admin = User::where('role', UserRole::Admin)->first();
         $siswas = User::where('role', UserRole::Siswa)->get();
+        $siswaTanpaOrg = User::where('email', 'bima.pratama@smknm.sch.id')->first();
         $gurus = User::where('role', UserRole::Guru)->get();
 
         $osis = Organization::where('name', 'like', 'OSIS%')->first();
@@ -148,6 +149,25 @@ class BookingSeeder extends Seeder
                     ['facility_id' => $soundSystem->id, 'quantity' => 2],
                     ['facility_id' => $mic->id, 'quantity' => 4],
                     ['facility_id' => $kursiLipat->id, 'quantity' => 50],
+                ],
+            ],
+
+            // 7. Pending — Siswa tanpa jabatan organisasi meminjam Aula atas nama pribadi
+            [
+                'user_id' => $siswaTanpaOrg->id,
+                'organization_id' => null,
+                'room_id' => $aula->id,
+                'booking_date' => $this->nextWeekday(6, 19),
+                'start_time' => '13:00',
+                'end_time' => '16:00',
+                'event_name' => 'Latihan Presentasi Lomba Karya Ilmiah Remaja',
+                'purpose' => 'Persiapan dan simulasi presentasi tim karya ilmiah siswa kelas XI menjelang lomba tingkat kota.',
+                'participants' => 12,
+                'status' => BookingStatus::Pending,
+                'processed_by' => null,
+                'processed_at' => null,
+                'facilities' => [
+                    ['facility_id' => $proyektor->id, 'quantity' => 1],
                 ],
             ],
         ];
