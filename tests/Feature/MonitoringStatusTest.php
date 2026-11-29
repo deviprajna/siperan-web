@@ -150,4 +150,25 @@ class MonitoringStatusTest extends TestCase
 
         $this->assertSame('green', $status['color']);
     }
+
+    public function test_halaman_monitoring_mengirim_data_sesuai_kontrak(): void
+    {
+        if (! view()->exists('monitoring.index')) {
+            $this->markTestSkipped('View monitoring.index (milik Elisabeth) belum ada.');
+        }
+
+        $this->room(['code' => 'AULA-1', 'name' => 'Aula Utama']);
+        $user = User::factory()->create(['role' => 'siswa']);
+
+        $response = $this->actingAs($user)->get('/monitoring?date='.self::DATE.'&start_time=10:00&end_time=12:00');
+
+        $response->assertOk();
+        $response->assertViewHasAll(['rooms', 'filters', 'roomTypes']);
+        $this->assertSame('green', $response->viewData('rooms')->first()['status_color']);
+    }
+
+    public function test_monitoring_butuh_login(): void
+    {
+        $this->get('/monitoring')->assertRedirect('/login');
+    }
 }
