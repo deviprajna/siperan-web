@@ -40,6 +40,19 @@ class AvailabilityService
         return $this->result('green', 'Tersedia', null);
     }
 
+    public function isBookable(Room $room, string $date, string $start, string $end): bool
+    {
+        $color = $this->roomStatus($room, $date, $start, $end)['color'];
+
+        if (in_array($color, ['gray', 'red'], true)) {
+            return false;
+        }
+
+        $booking = $this->bookingFor($room, $date, $start, $end);
+
+        return ! ($booking && $booking->status === BookingStatus::Approved);
+    }
+
     public function overlaps(string $newStart, string $newEnd, string $oldStart, string $oldEnd): bool
     {
         return $this->toMinutes($newStart) < $this->toMinutes($oldEnd)
