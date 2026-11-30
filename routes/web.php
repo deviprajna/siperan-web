@@ -6,6 +6,7 @@ use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', function () {
     return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
@@ -39,5 +40,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/{booking}/approve', [\App\Http\Controllers\Admin\VerificationController::class, 'approve'])->name('approve');
         Route::patch('/{booking}/reject', [\App\Http\Controllers\Admin\VerificationController::class, 'reject'])->name('reject');
     });
+
+Route::get('/reports', [ReportController::class, 'index'])
+    ->middleware(['auth', 'role:admin,kepsek'])
+    ->name('reports.index');
 
 require __DIR__.'/auth.php';
