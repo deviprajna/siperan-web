@@ -81,6 +81,21 @@ class BookingService
         return $booking;
     }
 
+    public function expireStalePending(): int
+    {
+        $cutoff = now(config('siperan.timezone'))->subDays(config('siperan.pending_expiry_days'));
+        $days = config('siperan.pending_expiry_days');
+
+        return Booking::where('status', BookingStatus::Pending->value)
+            ->where('created_at', '<=', $cutoff)
+            ->update([
+                'status' => BookingStatus::Rejected->value,
+                'reject_reason' => "Pengajuan kedaluwarsa karena tidak diproses admin dalam {$days} hari.",
+                'processed_by' => null,
+                'processed_at' => now(config('siperan.timezone')),
+            ]);
+    }
+
     private function process(Booking $booking, User $admin, BookingStatus $status, ?string $reason = null): Booking
     {
         $booking->update([
