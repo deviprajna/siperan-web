@@ -29,8 +29,6 @@
     @php
         $user = auth()->user();
         $firstName = \Illuminate\Support\Str::of($user->name)->before(' ');
-        $hour = now()->hour;
-        $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
         // Hanya untuk tampilan; validasi hak pengajuan tetap di server.
         $canSubmit = $user->hasRole('guru') || $user->isActiveOfficer();
     @endphp
@@ -39,7 +37,7 @@
         {{-- Sambutan --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-sm font-medium text-indigo-600">{{ $greeting }}, {{ $firstName }}</p>
+                <p class="text-sm font-medium text-indigo-600">Halo, {{ $firstName }}</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Cari ruangan yang tersedia</h1>
                 <p class="mt-1 max-w-2xl text-sm text-slate-500">
                     Pilih gedung pada peta, lihat status setiap ruangan, lalu buka kalendernya untuk mengatur tanggal dan jam peminjaman.

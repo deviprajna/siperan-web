@@ -46,8 +46,8 @@
                 ['route' => 'reports.index', 'active' => 'reports.*', 'label' => 'Laporan', 'icon' => 'chart'],
             ],
             'default' => [
-                ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Peta Ruangan', 'icon' => 'home'],
-                ['route' => 'monitoring.index', 'active' => ['monitoring.*', 'calendar.*'], 'label' => 'Monitoring', 'icon' => 'building'],
+                ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Peta Gedung', 'icon' => 'home'],
+                ['route' => 'monitoring.index', 'active' => ['monitoring.*', 'calendar.*'], 'label' => 'Map Ruangan', 'icon' => 'building'],
                 ['route' => 'bookings.index', 'active' => 'bookings.*', 'label' => 'Riwayat Pengajuan', 'icon' => 'list'],
             ],
         ];
@@ -75,14 +75,14 @@
             ->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     @endphp
 
-    <div x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false" class="flex min-h-screen flex-col">
+    <div x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false" class="flex min-h-screen flex-col print:block print:min-h-0">
         <a href="#konten-utama"
-           class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow-lg">
+           class="sr-only print:hidden focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow-lg">
             Lewati ke konten utama
         </a>
 
         {{-- ================= HEADER ================= --}}
-        <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
+        <header class="print:hidden sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
             <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                 <div class="flex min-w-0 items-center gap-3 lg:gap-8">
                     {{-- Tombol drawer (mobile) --}}
@@ -151,7 +151,7 @@
 
         {{-- ================= DRAWER MOBILE ================= --}}
         @if ($user)
-            <div x-show="drawer" x-cloak class="fixed inset-0 z-40 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+            <div x-show="drawer" x-cloak class="fixed inset-0 z-40 print:hidden xl:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
                 <div x-show="drawer" x-on:click="drawer = false"
                      x-transition:enter="transition-opacity ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
                      x-transition:leave="transition-opacity ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
@@ -230,7 +230,7 @@
         @endphp
 
         @if ($flashes->isNotEmpty() || $errors->any())
-            <div class="mx-auto w-full max-w-7xl space-y-3 px-4 pt-5 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl space-y-3 px-4 pt-5 print:hidden sm:px-6 lg:px-8">
                 @foreach ($flashes as $flash)
                     @php $ok = $flash['type'] === 'success'; @endphp
                     <div x-data="{ open: true }" x-show="open" x-transition.opacity
@@ -276,7 +276,7 @@
         @endif
 
         {{-- ================= KONTEN ================= --}}
-        <main id="konten-utama" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="konten-utama" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
             @isset($slot)
                 {{ $slot }}
             @else
@@ -284,7 +284,7 @@
             @endisset
         </main>
 
-        <footer class="border-t border-slate-200 bg-white">
+        <footer class="print:hidden border-t border-slate-200 bg-white">
             <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
                 <span>&copy; {{ now()->year }} SIPERAN · Sistem Peminjaman Ruangan</span>
                 <span>SMK Nusantara Mandiri</span>

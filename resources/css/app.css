@@ -7,6 +7,28 @@
     display: none !important;
 }
 
+/* ===== Cetak =====
+   Warna badge dan kartu ikut tercetak; baris tabel tidak terpotong di tengah halaman. */
+@media print {
+    body {
+        background: #ffffff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    * {
+        box-shadow: none !important;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+}
+
 /* ===== Kalender ruangan (FullCalendar) =====
    CSS biasa karena elemennya dibuat oleh JS dan tidak terbaca pemindai Tailwind. */
 .siperan-calendar {

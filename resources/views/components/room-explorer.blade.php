@@ -20,12 +20,19 @@
 @php
     $isDummy = $rooms === null;
 
+    // Nilai query string; nilai kosong atau berbentuk array diganti nilai bawaan.
+    $query = function (string $key, string $default = '') {
+        $value = request()->query($key);
+
+        return is_string($value) && $value !== '' ? $value : $default;
+    };
+
     $filters = [
-        'date' => request('date', now()->toDateString()),
-        'start_time' => request('start_time', ''),
-        'end_time' => request('end_time', ''),
-        'type' => request('type', ''),
-        'min_capacity' => request('min_capacity', ''),
+        'date' => $query('date', now()->toDateString()),
+        'start_time' => $query('start_time'),
+        'end_time' => $query('end_time'),
+        'type' => $query('type'),
+        'min_capacity' => $query('min_capacity'),
     ];
 
     if ($isDummy) {
@@ -101,8 +108,8 @@
     $totals = ['total' => $items->count()] + $countStatuses($items);
     $visibleCounts = $buildings->mapWithKeys(fn ($b) => [$b['key'] => $b['total']])->put('', $items->count());
 
-    $requested = request('building');
-    $initialBuilding = array_key_exists((string) $requested, $buildingMeta)
+    $requested = $query('building');
+    $initialBuilding = array_key_exists($requested, $buildingMeta)
         ? $requested
         : ($mode === 'dashboard' ? null : '');
 
@@ -188,7 +195,7 @@
                 <a x-bind:href="'{{ route('monitoring.index') }}' + (building ? '?building=' + building : '')"
                    href="{{ route('monitoring.index') }}"
                    class="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 sm:self-auto">
-                    Buka halaman monitoring
+                    Buka Map Ruangan
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg>
                 </a>
             @endif

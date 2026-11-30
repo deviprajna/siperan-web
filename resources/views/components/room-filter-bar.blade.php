@@ -40,11 +40,11 @@
             </div>
             <div class="md:col-span-2">
                 <label for="filter-start" class="{{ $label }}">Jam mulai</label>
-                <input id="filter-start" type="time" name="start_time" value="{{ $filters['start_time'] ?? '' }}" min="07:00" max="17:00" step="900" class="{{ $input }}">
+                <input id="filter-start" type="time" name="start_time" value="{{ $filters['start_time'] ?? '' }}" min="07:00" max="17:00" class="{{ $input }}">
             </div>
             <div class="md:col-span-2">
                 <label for="filter-end" class="{{ $label }}">Jam selesai</label>
-                <input id="filter-end" type="time" name="end_time" value="{{ $filters['end_time'] ?? '' }}" min="07:00" max="17:00" step="900" class="{{ $input }}">
+                <input id="filter-end" type="time" name="end_time" value="{{ $filters['end_time'] ?? '' }}" min="07:00" max="17:00" class="{{ $input }}">
             </div>
             <div class="md:col-span-2">
                 <label for="filter-type" class="{{ $label }}">Jenis ruangan</label>
