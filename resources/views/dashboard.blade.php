@@ -2,7 +2,27 @@
     Dashboard Siswa & Guru — Langkah 1: Peta Gedung → klik gedung → Map Ruangan.
     Variabel opsional dari DashboardController (Marsha): $rooms (lihat kontrak di components/room-explorer).
     Tanpa $rooms → DUMMY DATA di dalam <x-room-explorer>.
+
+    Admin Sarpras punya tampilan sendiri: admin/verifications/index.
+    Setelah route admin.verifications.index ada, DashboardController sebaiknya mengalihkan admin ke sana
+    (atau mengirim $summary dan $pendingBookings). Jika belum, yang tampil hanya tautan, bukan data contoh.
 --}}
+@if (auth()->user()->hasRole('admin') && (isset($pendingBookings) || ! \Illuminate\Support\Facades\Route::has('admin.verifications.index')))
+    @include('admin.verifications.index')
+@elseif (auth()->user()->hasRole('admin'))
+    <x-app-layout>
+        <x-slot name="title">Dashboard Admin</x-slot>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard Admin Sarpras</h1>
+            <p class="mt-1 text-sm text-slate-500">Periksa dan proses pengajuan ruangan yang masuk.</p>
+            <a href="{{ route('admin.verifications.index') }}"
+               class="mt-4 inline-flex rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                Buka Verifikasi Pengajuan
+            </a>
+        </div>
+    </x-app-layout>
+@else
 <x-app-layout>
     <x-slot name="title">Dashboard</x-slot>
 
@@ -63,3 +83,4 @@
         <x-room-explorer :rooms="$rooms ?? null" mode="dashboard" />
     </div>
 </x-app-layout>
+@endif

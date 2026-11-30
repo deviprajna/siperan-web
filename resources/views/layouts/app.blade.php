@@ -32,7 +32,8 @@
         // Navigasi per peran. 'active' = pola routeIs() untuk highlight.
         $navByRole = [
             'admin' => [
-                ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Verifikasi', 'icon' => 'inbox'],
+                // Sebelum route verifikasi tersedia, halaman verifikasi tampil di dashboard admin.
+                ['route' => \Illuminate\Support\Facades\Route::has('admin.verifications.index') ? 'admin.verifications.index' : 'dashboard', 'active' => ['admin.verifications.*', 'dashboard'], 'label' => 'Verifikasi', 'icon' => 'inbox'],
                 ['route' => 'admin.rooms.index', 'active' => 'admin.rooms.*', 'label' => 'Ruangan', 'icon' => 'building'],
                 ['route' => 'admin.class-schedules.index', 'active' => 'admin.class-schedules.*', 'label' => 'Jadwal Pelajaran', 'icon' => 'calendar'],
                 ['route' => 'admin.organizations.index', 'active' => 'admin.organizations.*', 'label' => 'Organisasi', 'icon' => 'users'],
