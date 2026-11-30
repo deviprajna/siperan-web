@@ -10,6 +10,7 @@
         'date' => $filters['date'] ?? null,
         'start_time' => $filters['start_time'] ?? null,
         'end_time' => $filters['end_time'] ?? null,
+        'building' => $room['building'] ?? null, // agar tombol kembali membuka gedung yang sama
     ]);
 
     $url = \Illuminate\Support\Facades\Route::has('calendar.show')

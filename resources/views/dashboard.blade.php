@@ -12,7 +12,7 @@
         $hour = now()->hour;
         $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
         // Hanya untuk tampilan; validasi hak pengajuan tetap di server.
-        $canSubmit = method_exists($user, 'canSubmitBooking') && $user->canSubmitBooking();
+        $canSubmit = $user->hasRole('guru') || $user->isActiveOfficer();
     @endphp
 
     <div class="space-y-6">
@@ -49,7 +49,7 @@
                     @if ($canSubmit)
                         Kamu dapat mengajukan peminjaman ruangan. Pengajuan diproses Admin Sarpras dan kedaluwarsa otomatis jika tidak diproses dalam 3 hari.
                     @else
-                        Akun kamu dapat melihat ketersediaan ruangan. Pengajuan peminjaman hanya dapat dilakukan oleh guru atau siswa.
+                        Akun kamu dapat melihat ketersediaan ruangan. Pengajuan peminjaman hanya dapat dilakukan oleh guru atau siswa pengurus organisasi yang aktif.
                     @endif
                 </p>
             </div>

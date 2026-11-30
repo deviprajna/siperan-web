@@ -6,3 +6,86 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* ===== Kalender ruangan (FullCalendar) =====
+   CSS biasa karena elemennya dibuat oleh JS dan tidak terbaca pemindai Tailwind. */
+.siperan-calendar {
+    --fc-border-color: #e2e8f0;
+    --fc-today-bg-color: #eef2ff;
+    --fc-now-indicator-color: #4f46e5;
+    --fc-highlight-color: rgb(99 102 241 / 0.2);
+    --fc-button-bg-color: #ffffff;
+    --fc-button-border-color: #cbd5e1;
+    --fc-button-text-color: #334155;
+    --fc-button-hover-bg-color: #f1f5f9;
+    --fc-button-hover-border-color: #cbd5e1;
+    --fc-button-active-bg-color: #4f46e5;
+    --fc-button-active-border-color: #4f46e5;
+    font-size: 0.8125rem;
+}
+
+.siperan-calendar .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.siperan-calendar .fc-toolbar-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.siperan-calendar .fc-button {
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.siperan-calendar .fc-button-primary:not(:disabled).fc-button-active {
+    color: #ffffff;
+}
+
+.siperan-calendar .fc-button:focus-visible,
+.siperan-calendar .fc-event:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 1px;
+}
+
+.siperan-calendar .fc-timegrid-slot {
+    height: 2rem;
+}
+
+.siperan-calendar .fc-event {
+    cursor: pointer;
+}
+
+.siperan-event {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0.125rem 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.siperan-event__status {
+    font-weight: 700;
+}
+
+/* Tampilan Agenda sudah punya kolom jam sendiri. */
+.siperan-calendar .fc-list-event .siperan-event__time {
+    display: none;
+}
+
+@media (max-width: 639px) {
+    .siperan-calendar .fc-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .siperan-calendar .fc-toolbar-chunk {
+        display: flex;
+        justify-content: center;
+    }
+}

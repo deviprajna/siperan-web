@@ -46,8 +46,7 @@
             ],
             'default' => [
                 ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Peta Ruangan', 'icon' => 'home'],
-                ['route' => 'monitoring.index', 'active' => 'monitoring.*', 'label' => 'Monitoring', 'icon' => 'building'],
-                ['route' => 'calendar.index', 'active' => 'calendar.*', 'label' => 'Kalender', 'icon' => 'calendar'],
+                ['route' => 'monitoring.index', 'active' => ['monitoring.*', 'calendar.*'], 'label' => 'Monitoring', 'icon' => 'building'],
                 ['route' => 'bookings.index', 'active' => 'bookings.*', 'label' => 'Riwayat Pengajuan', 'icon' => 'list'],
             ],
         ];
