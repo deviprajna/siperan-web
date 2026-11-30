@@ -12,7 +12,7 @@ return [
 
     'max_duration_hours' => 4,
 
-    'pending_expiry_days' => 3,
+    'pending_expiry_days' => 5,
 
     'letter' => [
         'directory' => 'letters',
