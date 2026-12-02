@@ -2,28 +2,28 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 
 class VerifyBookingRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->hasRole(UserRole::Admin) ?? false;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            //
+            'reject_reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'reject_reason.required' => 'Alasan penolakan wajib diisi.',
+            'reject_reason.min' => 'Alasan penolakan minimal 5 karakter.',
         ];
     }
 }
