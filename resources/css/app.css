@@ -2,10 +2,342 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Sembunyikan elemen Alpine sebelum inisialisasi (drawer, modal, dsb.) */
-[x-cloak] {
-    display: none !important;
+/* Aturan dasar desain baru HANYA di layout baru (body.siperan-ui), supaya halaman login/auth
+   tetap tampil seperti semula. :where() menjaga spesifisitas tetap rendah sehingga kelas utilitas menang. */
+@layer base {
+    html { -webkit-tap-highlight-color: transparent; }
+    [x-cloak] { display: none !important; }
+    /* Atribut hidden harus menang dari kelas display komponen (mis. .flash = flex) */
+    :where(.siperan-ui) [hidden] { display: none !important; }
+    body:where(.siperan-ui) { @apply bg-paper font-body text-ink antialiased; }
+    :where(.siperan-ui) :where(h1, h2, h3) { @apply font-display tracking-tight text-ink; }
+
+    :where(.siperan-ui) :focus-visible { @apply outline-none ring-4 ring-brand-200; }
+
+    @media (prefers-reduced-motion: reduce) {
+        :where(.siperan-ui) *, :where(.siperan-ui) *::before, :where(.siperan-ui) *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
+
+/* =========================================================
+   SIPERAN — Design System (Part 1)
+   Kelas komponen dipakai oleh resources/views/components/ui/*
+   ========================================================= */
+
+@layer components {
+    /* ---------- Permukaan ---------- */
+    .surface-grid { @apply bg-paper bg-grid bg-grid-28; }
+
+    .card {
+        --extrude: #D3DAE8;
+        @apply rounded-panel border-2 border-paper-line bg-white shadow-extrude;
+    }
+    .card-raised {
+        --extrude: #C3CCDF;
+        @apply rounded-panel border-2 border-paper-line bg-white shadow-extrude-lg;
+    }
+
+    /* ---------- Tombol (timbul, tertekan saat diklik) ---------- */
+    .btn {
+        @apply relative inline-flex select-none items-center justify-center gap-2 rounded-tile border-2
+               px-5 py-2.5 font-display text-[0.95rem] font-semibold leading-none shadow-extrude
+               transition-[transform,box-shadow,background-color] duration-100
+               focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn:active:not(:disabled) { @apply translate-y-[3px] shadow-pressed; }
+    .btn-sm { @apply px-3.5 py-2 text-sm; }
+    .btn-lg { @apply px-6 py-3.5 text-base; }
+    .btn-block { @apply w-full; }
+
+    .btn-primary {
+        --extrude: #1F2A8A;
+        @apply border-brand-700 bg-brand-600 text-white hover:bg-brand-500 focus-visible:ring-brand-200;
+    }
+    .btn-secondary {
+        --extrude: #C3CCDF;
+        @apply border-paper-line bg-white text-ink hover:bg-brand-50 focus-visible:ring-brand-100;
+    }
+    .btn-success {
+        --extrude: #064E3B;
+        @apply border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-600 focus-visible:ring-emerald-200;
+    }
+    .btn-danger {
+        --extrude: #9F1239;
+        @apply border-rose-700 bg-rose-600 text-white hover:bg-rose-500 focus-visible:ring-rose-200;
+    }
+    .btn-ghost {
+        --extrude: transparent;
+        @apply border-transparent bg-transparent text-brand-700 shadow-none hover:bg-brand-50;
+    }
+
+    /* ---------- Form ---------- */
+    .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+    .field-hint { @apply mt-1.5 text-xs text-ink-muted; }
+    .field-error { @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium text-rose-700; }
+
+    .input {
+        @apply block w-full rounded-tile border-2 border-paper-line bg-white px-4 py-3 text-[0.95rem] text-ink
+               placeholder:text-ink-muted/70 transition-colors
+               focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+    }
+    .input-invalid { @apply border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-100; }
+
+    .checkbox {
+        @apply h-5 w-5 rounded-md border-2 border-paper-line text-brand-600 focus:ring-4 focus:ring-brand-100 focus:ring-offset-0;
+    }
+
+    /* ---------- Badge status (warna + ikon + teks) ---------- */
+    .badge {
+        @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold leading-none;
+    }
+    .badge-lg { @apply px-3 py-1.5 text-sm; }
+
+    /* ---------- Banner flash ---------- */
+    .flash {
+        @apply flex items-start gap-3 rounded-tile border-2 px-4 py-3 text-sm shadow-extrude-sm;
+    }
+    .flash-success { --extrude: #A7F3D0; @apply border-emerald-200 bg-emerald-50 text-emerald-900; }
+    .flash-error   { --extrude: #FECDD3; @apply border-rose-200 bg-rose-50 text-rose-900; }
+    .flash-info    { --extrude: #BCC6FF; @apply border-brand-200 bg-brand-50 text-brand-900; }
+
+    /* ---------- Ubin ruangan (dipakai ilustrasi & nanti peta ruangan) ---------- */
+    .room-tile {
+        @apply flex flex-col justify-between gap-2 rounded-tile border-2 bg-white p-3 shadow-extrude;
+    }
+
+    /* =========================================================
+       Part 2 — Header, peta isometrik, panel ruangan
+       ========================================================= */
+
+    /* ---------- Navigasi ---------- */
+    .nav-link {
+        @apply inline-flex items-center gap-2 rounded-tile border-2 border-transparent px-3.5 py-2 text-sm font-semibold
+               text-ink-soft transition-colors hover:bg-paper hover:text-ink;
+    }
+    .nav-link.is-active {
+        --extrude: #BCC6FF;
+        @apply border-brand-200 bg-brand-50 text-brand-700 shadow-extrude-sm;
+    }
+    .avatar {
+        --extrude: #1F2A8A;
+        @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-brand-700 bg-brand-600
+               font-display text-sm font-bold text-white shadow-extrude-sm;
+    }
+
+    /* ---------- Peta: papan maket ---------- */
+    .map-board-top   { fill: #F8FAFD; }
+    .map-board-left  { fill: #D3DAE8; }
+    .map-board-right { fill: #BCC6DA; }
+    .map-plaza       { fill: #E8EDF6; }
+    .map-grid        { fill: none; stroke: #E2E8F1; stroke-width: 1; }
+
+    .map-item polygon, .map-item path:not(.map-court):not(.map-stripes) {
+        stroke: rgb(27 34 56 / 0.16); stroke-width: 1; stroke-linejoin: round;
+    }
+    .map-item { transition: transform 180ms cubic-bezier(.2,.8,.2,1), opacity 200ms, filter 200ms; }
+    .map-face-left  { fill: #DFE5F0; }
+    .map-face-right { fill: #F4F7FB; }
+    .map-face-top   { fill: #FFFFFF; }
+    .map-roof       { fill: #CBD3E1; }
+    .map-window     { fill: #C3CCDD; }
+
+    /* Gedung yang bisa dipilih (ada ruangan cocok) */
+    .map-item.is-active { cursor: pointer; }
+    .map-item.is-active .map-face-top { fill: #8F9CF5; }
+    .map-item.is-active .map-roof     { fill: #3346D3; }
+    .map-item.is-active .map-window   { fill: #BCC6FF; }
+    .map-item.is-active:hover, .map-item.is-hover { transform: translateY(-4px); }
+    .map-item.is-selected             { transform: translateY(-9px); }
+    .map-item.is-selected .map-roof   { fill: #2837AE; }
+
+    /* Gedung tanpa ruangan cocok / diblokir: pudar & tidak bisa dipilih */
+    .map-item.is-dimmed { opacity: 0.38; filter: grayscale(1); pointer-events: none; }
+
+    /* Area pendukung: penanda saja */
+    .map-item.is-landmark { pointer-events: none; }
+
+    /* Lapangan */
+    .map-lapangan .map-face-top          { fill: #E3E8F2; }
+    .map-lapangan.is-active .map-face-top { fill: #DDE3FF; }
+    .map-lapangan.is-selected .map-face-top { fill: #BCC6FF; }
+    .map-court { fill: none; stroke: #FFFFFF; stroke-width: 1.6; }
+
+    /* Parkir, masjid, pohon */
+    .map-parkir .map-face-top { fill: #CDD4E1; }
+    .map-stripes { fill: none; stroke: #FFFFFF; stroke-width: 1.4; }
+    .map-dome { fill: #FFFFFF; }
+    .map-tree-shadow { fill: rgb(27 34 56 / 0.10); }
+    .map-tree-trunk  { stroke: #9AA3B8; stroke-width: 2; stroke-linecap: round; }
+    .map-tree-crown  { fill: #CBD4E6; stroke: rgb(27 34 56 / 0.14); }
+    .map-tree-shine  { fill: #FFFFFF; opacity: 0.7; }
+
+    /* Cincin sorotan di tanah untuk gedung terpilih */
+    .map-ring { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 200ms; }
+    .map-ring.is-on {
+        fill: rgb(51 70 211 / 0.12); stroke: #4456DD; stroke-dasharray: 7 5;
+        animation: map-ring-march 1.4s linear infinite;
+    }
+
+    /* ---------- Peta: label melayang ---------- */
+    .map-pin {
+        @apply absolute z-10;
+        transform: translate(-50%, calc(-100% - 12px));
+    }
+    .map-pin-card {
+        --extrude: #C3CCDF;
+        @apply relative flex flex-col items-start gap-1 whitespace-nowrap rounded-xl border-2 border-paper-line bg-white
+               px-2 py-1.5 text-left shadow-extrude transition-[transform,box-shadow,border-color] duration-150
+               sm:px-2.5;
+    }
+    .map-pin-card::after {
+        content: '';
+        @apply absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-inherit bg-inherit;
+    }
+    .map-pin-card:not(:disabled):hover { @apply -translate-y-0.5 border-brand-300; }
+    .map-pin-card[aria-pressed='true'] { --extrude: #1F2A8A; @apply border-brand-600 ring-4 ring-brand-100; }
+    .map-pin-card:disabled { @apply cursor-not-allowed border-slate-200 bg-slate-50 opacity-80 shadow-none; }
+    .map-pin-landmark {
+        @apply whitespace-nowrap rounded-full border border-slate-200 bg-white/90 px-2 py-0.5 text-[11px] font-semibold text-ink-muted;
+    }
+    .map-chip { @apply inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold leading-none sm:px-2 sm:text-xs; }
+    .map-chip-on  { @apply border-emerald-300 bg-emerald-50 text-emerald-800; }
+    .map-chip-off { @apply border-slate-300 bg-white text-slate-600; }
+    .floor-chip   { @apply inline-flex items-center gap-1 rounded-md bg-paper px-1.5 py-0.5 text-[11px] font-semibold text-ink-soft; }
+
+    /* ---------- Panel gedung & ubin ruangan ---------- */
+    .bld-row {
+        --extrude: #D3DAE8;
+        @apply block w-full rounded-tile border-2 border-paper-line bg-white p-3.5 text-left shadow-extrude
+               transition-[transform,border-color] duration-150;
+    }
+    button.bld-row:hover { @apply -translate-y-0.5 border-brand-300; }
+    button.bld-row:active { @apply translate-y-[3px] shadow-pressed; }
+    .bld-row.is-off { @apply cursor-not-allowed border-dashed bg-white/60 opacity-55 shadow-none; }
+
+    .room-tile-link {
+        @apply transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-pressed;
+    }
+    .room-tile-off { @apply cursor-not-allowed border-dashed border-slate-300 bg-white/70 opacity-55 shadow-none; }
+
+    /* =========================================================
+       Part 3 — Pemilih lantai & denah lantai
+       ========================================================= */
+
+    /* ---------- Pemilih lantai (gaya panel tombol lift) ---------- */
+    .floor-keys {
+        --extrude: #C3CCDF;
+        @apply flex max-w-full gap-1.5 overflow-x-auto rounded-panel border-2 border-paper-line bg-white p-1.5 shadow-extrude;
+    }
+    .floor-key {
+        @apply flex shrink-0 flex-col items-start gap-0.5 rounded-tile border-2 border-transparent px-3.5 py-2 text-left
+               transition-[transform,background-color,box-shadow] duration-100 hover:bg-paper;
+    }
+    .floor-key.is-active {
+        --extrude: #1F2A8A;
+        @apply translate-y-[2px] border-brand-700 bg-brand-600 shadow-pressed hover:bg-brand-600;
+    }
+    .floor-key-name { @apply font-display text-sm font-bold text-ink; }
+    .floor-key-count { @apply text-[11px] font-semibold text-emerald-700; }
+    .floor-key-count.is-zero { @apply font-medium text-slate-500; }
+    .floor-key.is-active .floor-key-name { @apply text-white; }
+    .floor-key.is-active .floor-key-count { @apply text-brand-100; }
+
+    /* ---------- Denah ---------- */
+    .plan-slab {
+        --extrude: #B9C3D7;
+        @apply rounded-panel border-[5px] border-[#C9D2E3] bg-[#E7ECF4] p-2.5 shadow-extrude-lg;
+    }
+    .plan-grid { @apply grid gap-2; }
+
+    .plan-room {
+        @apply relative flex min-w-0 flex-col gap-1.5 rounded-tile border-2 p-2.5 text-left shadow-extrude;
+    }
+    .plan-tersedia { --extrude: #6EE7B7; @apply border-emerald-400 bg-emerald-50; }
+    .plan-jadwal   { --extrude: #FDA4AF; @apply border-rose-300 bg-rose-50; }
+    .plan-dipesan  { --extrude: #FCD34D; @apply border-amber-300 bg-amber-50; }
+    .plan-blokir   { --extrude: #CBD5E1; @apply border-slate-300 bg-slate-100; }
+
+    .plan-room.is-match { @apply ring-4 ring-emerald-200/80; }
+    a.plan-room { @apply transition-[transform,box-shadow] duration-150 hover:-translate-y-1 active:translate-y-[3px] active:shadow-pressed; }
+    .plan-room.is-off { @apply cursor-not-allowed border-dashed opacity-45 shadow-none saturate-50; }
+
+    /* Pintu: celah kecil di dinding yang menghadap selasar */
+    .plan-room[data-door]::after {
+        content: '';
+        @apply absolute left-5 h-2 w-8 rounded-sm border-2 bg-white;
+        border-color: inherit;
+    }
+    .plan-room[data-door='bottom']::after { bottom: -5px; }
+    .plan-room[data-door='top']::after { top: -5px; }
+
+    .plan-code {
+        @apply rounded-md border border-ink/10 bg-white/90 px-1.5 py-0.5 font-display text-[11px] font-bold text-ink-soft;
+    }
+
+    .plan-corridor {
+        @apply flex items-center justify-center rounded-lg bg-white/80 text-[11px] font-semibold text-ink-muted;
+        background-image: linear-gradient(90deg, #D5DCE8 55%, transparent 0);
+        background-size: 16px 2px;
+        background-repeat: repeat-x;
+        background-position: center;
+    }
+    .plan-corridor > span { @apply rounded-full bg-white px-2 py-0.5; }
+
+    .plan-entrance {
+        @apply z-10 flex items-center justify-center gap-1 self-center justify-self-center whitespace-nowrap rounded-full
+               bg-brand-600 px-2.5 py-1 text-[11px] font-semibold text-white;
+    }
+
+    .plan-fixture {
+        @apply flex items-center justify-center rounded-lg border-2 border-[#D5DCE8] p-1 text-center;
+    }
+    .plan-fixture-label {
+        @apply inline-flex items-center justify-center gap-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[11px] font-semibold leading-tight text-ink-muted;
+    }
+    .plan-stairs   { background: repeating-linear-gradient(90deg, #FFFFFF 0 7px, #D5DCE8 7px 9px); }
+    .plan-toilet   {
+        background-color: #FFFFFF;
+        background-image: linear-gradient(#E3E8F1 1px, transparent 1px), linear-gradient(90deg, #E3E8F1 1px, transparent 1px);
+        background-size: 10px 10px;
+    }
+    .plan-facility { @apply border-dashed border-slate-300 bg-white/60; }
+}
+
+@keyframes map-ring-march { to { stroke-dashoffset: -24; } }
+
+/* =========================================================
+   Part 5 — Area Admin Sarpras (tabel & sidebar)
+   ========================================================= */
+@layer components {
+    .tbl { @apply w-full text-left text-sm; }
+    .tbl thead th { @apply whitespace-nowrap border-b-2 border-paper-line bg-paper/70 px-4 py-3 text-xs font-semibold text-ink-soft; }
+    .tbl tbody td { @apply border-b border-paper-line px-4 py-3 align-middle; }
+    .tbl tbody tr:last-child td { @apply border-b-0; }
+    .tbl tbody tr:hover td { @apply bg-brand-50/40; }
+    .side-link { @apply flex items-center gap-3 rounded-tile px-3.5 py-2.5 text-sm font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white; }
+    .side-link.is-active { @apply bg-white text-ink shadow-extrude-sm; --extrude: rgba(0,0,0,.28); }
+}
+
+/* Part 6 — cetak laporan (Ctrl+P / tombol Cetak) */
+@media print {
+    body { background: #fff !important; }
+    .card, .card-raised { box-shadow: none !important; border-color: #cbd5e1 !important; }
+    .tbl thead { display: table-header-group; }
+    .tbl tr { break-inside: avoid; }
+    a { color: inherit !important; text-decoration: none !important; }
+}
+
+/* Part 6 — area sentuh tautan teks dalam tabel (min. ±40px di ponsel) */
+@layer components {
+    .tbl td a:not(.btn) { @apply inline-block py-2 -my-2; }
+}
+
+/* =========================================================
+   Dipertahankan dari tampilan sebelumnya
+   ========================================================= */
 
 /* ===== Cetak =====
    Warna badge dan kartu ikut tercetak; baris tabel tidak terpotong di tengah halaman. */

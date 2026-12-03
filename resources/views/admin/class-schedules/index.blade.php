@@ -1,64 +1,72 @@
-{{-- Daftar jadwal pelajaran. Data: $schedules (paginator), $rooms (aktif). Filter: ?room_id=, ?day= (1–5). --}}
-<x-app-layout>
-    <x-slot name="title">Jadwal Pelajaran</x-slot>
+{{-- Daftar jadwal pelajaran (admin.class-schedules.index). Data: $schedules (paginator), $rooms (aktif). Filter: ?room_id=, ?day= (1–5). --}}
+@extends('layouts.admin')
 
-    @php
-        $days = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat'];
-        $formatTime = fn ($time) => str_replace(':', '.', substr((string) $time, 0, 5));
-        $filtered = request()->filled('room_id') || request()->filled('day');
+@php
+    $days = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat'];
+    $dot = fn ($t) => str_replace(':', '.', substr((string) $t, 0, 5));
+    $roomId = is_string(request('room_id')) ? request('room_id') : '';
+    $day = is_string(request('day')) ? request('day') : '';
+    $filtered = $roomId !== '' || $day !== '';
+    $roomOptions = $rooms->mapWithKeys(fn ($r) => [$r->id => "{$r->name} ({$r->code})"]);
+    // Filter dari halaman detail bisa menunjuk ruangan nonaktif yang tidak ada di $rooms
+    if ($roomId !== '' && ! $roomOptions->has($roomId)) {
+        $roomOptions->put($roomId, ($schedules->first()?->room?->name ?? 'Ruangan terpilih') . ' (nonaktif)');
+    }
+@endphp
 
-        $roomOptions = $rooms->mapWithKeys(fn ($room) => [$room->id => "{$room->name} ({$room->code})"]);
-        // Filter dari halaman detail bisa menunjuk ruangan nonaktif yang tidak ada di $rooms.
-        $roomId = request('room_id');
-        if (is_string($roomId) && $roomId !== '' && ! $roomOptions->has($roomId)) {
-            $roomOptions->put($roomId, ($schedules->first()?->room?->name ?? 'Ruangan terpilih') . ' (nonaktif)');
-        }
-    @endphp
+@section('title', 'Jadwal pelajaran')
 
-    <div class="space-y-6">
-        <x-admin.page-header title="Jadwal Pelajaran" :description="$schedules->total() . ' jadwal ' . ($filtered ? 'sesuai filter' : 'terdaftar')">
-            <x-admin.button :href="route('admin.class-schedules.create')">Tambah Jadwal</x-admin.button>
-        </x-admin.page-header>
+@section('content')
+<x-admin.page-header title="Jadwal pelajaran" :subtitle="$schedules->total() . ' jadwal ' . ($filtered ? 'sesuai filter' : 'terdaftar') . '. Jadwal tetap membuat ruangan tampil Terisi Jadwal di peta.'">
+    <x-ui.button :href="route('admin.class-schedules.create')" icon="plus">Tambah jadwal</x-ui.button>
+</x-admin.page-header>
 
-        <x-admin.filters :action="route('admin.class-schedules.index')" :active="$filtered">
-            <x-admin.field name="room_id" label="Ruangan" type="select" :value="$roomId" :use-old="false" empty-option="Semua ruangan" :options="$roomOptions" />
-            <x-admin.field name="day" label="Hari" type="select" :value="request('day')" :use-old="false" empty-option="Semua hari" :options="$days" />
-        </x-admin.filters>
-
-        @if ($schedules->isEmpty())
-            <x-admin.empty title="Belum ada jadwal pelajaran" :filtered="$filtered" />
-        @else
-            <x-admin.list :headers="['Hari & jam' => 'col-span-2', 'Ruangan' => 'col-span-2', 'Kelas & mata pelajaran' => 'col-span-3', 'Guru' => 'col-span-2', 'Tahun ajaran' => 'col-span-1', 'Aksi' => 'col-span-2 text-right']">
-                @foreach ($schedules as $schedule)
-                    @php
-                        $day = $days[$schedule->day_of_week] ?? '—';
-                        $time = $formatTime($schedule->start_time) . '–' . $formatTime($schedule->end_time);
-                        $summary = "{$schedule->subject}, {$schedule->class_name}, {$day} {$time}";
-                    @endphp
-                    <x-admin.row>
-                        <x-admin.cell label="Hari & jam" class="xl:col-span-2">
-                            <p class="font-semibold text-slate-900">{{ $day }}</p>
-                            <p class="tabular-nums">{{ $time }}</p>
-                        </x-admin.cell>
-                        <x-admin.cell label="Ruangan" class="xl:col-span-2">{{ $schedule->room?->name ?? '—' }}</x-admin.cell>
-                        <x-admin.cell label="Kelas & mata pelajaran" class="col-span-2 xl:col-span-3">
-                            <h2 class="font-semibold text-slate-900">{{ $schedule->subject }}</h2>
-                            <p>{{ $schedule->class_name }}</p>
-                        </x-admin.cell>
-                        <x-admin.cell label="Guru" class="xl:col-span-2">{{ $schedule->teacher }}</x-admin.cell>
-                        <x-admin.cell label="Tahun ajaran" class="xl:col-span-1">{{ $schedule->academic_year }}</x-admin.cell>
-                        <div class="col-span-2 flex flex-wrap gap-2 xl:justify-end">
-                            <x-admin.button :href="route('admin.class-schedules.edit', $schedule)" variant="secondary"><span>Edit<span class="sr-only"> {{ $summary }}</span></span></x-admin.button>
-                            <x-admin.delete-button :id="'hapus-jadwal-' . $schedule->id" :action="route('admin.class-schedules.destroy', $schedule)"
-                                                   title="Hapus jadwal?" :item="$summary">
-                                <p>Jadwal <span class="font-semibold text-slate-900">{{ $summary }}</span> di {{ $schedule->room?->name ?? 'ruangan ini' }} akan dihapus permanen.</p>
-                            </x-admin.delete-button>
-                        </div>
-                    </x-admin.row>
-                @endforeach
-            </x-admin.list>
-
-            <x-pagination :paginator="$schedules" />
-        @endif
+<form method="GET" action="{{ route('admin.class-schedules.index') }}" class="card mb-5 grid gap-4 p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end" role="search" aria-label="Saring jadwal">
+    <div>
+        <label for="f-room" class="field-label">Ruangan</label>
+        <select id="f-room" name="room_id" class="input pr-10">
+            <option value="">Semua ruangan</option>
+            @foreach ($roomOptions as $id => $label)<option value="{{ $id }}" @selected($roomId === (string) $id)>{{ $label }}</option>@endforeach
+        </select>
     </div>
-</x-app-layout>
+    <div>
+        <label for="f-day" class="field-label">Hari</label>
+        <select id="f-day" name="day" class="input pr-10">
+            <option value="">Semua hari</option>
+            @foreach ($days as $n => $label)<option value="{{ $n }}" @selected($day === (string) $n)>{{ $label }}</option>@endforeach
+        </select>
+    </div>
+    <div class="flex gap-3">
+        @if ($filtered)<x-ui.button variant="secondary" :href="route('admin.class-schedules.index')" icon="arrow-path">Atur ulang</x-ui.button>@endif
+        <x-ui.button icon="sliders">Terapkan</x-ui.button>
+    </div>
+</form>
+
+@if ($schedules->isEmpty())
+    @include('admin._empty', ['title' => $filtered ? 'Tidak ada jadwal yang cocok' : 'Belum ada jadwal pelajaran', 'filtered' => $filtered])
+@else
+    <x-ui.card class="overflow-hidden">
+        <p class="border-b-2 border-paper-line px-4 py-2 text-xs text-ink-muted lg:hidden">Geser tabel ke samping untuk melihat semua kolom.</p>
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Tabel jadwal pelajaran">
+            <table class="tbl min-w-[56rem]">
+                <thead><tr><th scope="col">Hari & jam</th><th scope="col">Ruangan</th><th scope="col">Kelas & mata pelajaran</th><th scope="col">Guru</th><th scope="col">Tahun ajaran</th><th scope="col" class="text-right">Tindakan</th></tr></thead>
+                <tbody>
+                    @foreach ($schedules as $s)
+                        @php $summary = "{$s->subject}, {$s->class_name}, " . ($days[$s->day_of_week] ?? '') . ' ' . $dot($s->start_time) . '–' . $dot($s->end_time); @endphp
+                        <tr>
+                            <td class="whitespace-nowrap"><p class="font-semibold">{{ $days[$s->day_of_week] ?? '—' }}</p><p class="text-xs tabular-nums text-ink-muted">{{ $dot($s->start_time) }}–{{ $dot($s->end_time) }}</p></td>
+                            <td>{{ $s->room?->name ?? '—' }}</td>
+                            <td><p class="font-semibold">{{ $s->subject }}</p><p class="text-xs text-ink-muted">{{ $s->class_name }}</p></td>
+                            <td>{{ $s->teacher }}</td>
+                            <td class="whitespace-nowrap">{{ $s->academic_year }}</td>
+                            <td><x-admin.row-actions name="jadwal" :id="$s->id" :label="$summary"
+                                                     :edit="route('admin.class-schedules.edit', $s)" :destroy="route('admin.class-schedules.destroy', $s)" /></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </x-ui.card>
+    <x-pagination :paginator="$schedules" class="mt-5" />
+@endif
+@endsection

@@ -1,13 +1,7 @@
-{{-- Tambah organisasi. Data: $advisors (guru aktif). Simpan: POST admin.organizations.store. --}}
-<x-app-layout>
-    <x-slot name="title">Tambah Organisasi</x-slot>
-
-    <div class="mx-auto max-w-3xl space-y-6">
-        <x-admin.page-header title="Tambah Organisasi" description="Anggota ditambahkan dari halaman detail setelah organisasi disimpan."
-                             :back="route('admin.organizations.index')" back-label="Kembali ke Daftar Organisasi" />
-
-        <x-admin.form :action="route('admin.organizations.store')" :cancel="route('admin.organizations.index')">
-            @include('admin.organizations._form', ['organization' => null])
-        </x-admin.form>
-    </div>
-</x-app-layout>
+{{-- admin.organizations.create (GET, $advisors) → store (POST) --}}
+@extends('layouts.admin')
+@section('title', 'Tambah organisasi')
+@section('content')
+<x-admin.page-header title="Tambah organisasi" subtitle="Pengurus ditambahkan dari halaman detail setelah organisasi disimpan." :back="route('admin.organizations.index')" back-label="Kembali ke daftar organisasi" />
+<div class="max-w-3xl">@include('admin.organizations._form', ['organization' => null, 'action' => route('admin.organizations.store'), 'method' => 'POST'])</div>
+@endsection
