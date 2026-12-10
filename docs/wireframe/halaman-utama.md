@@ -81,7 +81,7 @@ Branch Kerja: `feature/elisabeth-ui`
 +---------------------------------------------------------------+
 | Ketentuan Peminjaman (Usulan PDF):                            |
 | - Minimal pengajuan H-2 sebelum tanggal pemakaian             |
-| - Jam operasional: 07.00 - 17.00 | Durasi maksimal: 4 jam     |
+| - Jam operasional: 07.00 - 17.00 | Durasi maksimal: 6 jam     |
 | - Khusus Lab: wajib dengan pendampingan guru                  |
 +---------------------------------------------------------------+
 | +-----------------------------------------------------------+ |

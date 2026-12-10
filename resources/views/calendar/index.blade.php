@@ -141,7 +141,7 @@
                 </x-ui.card>
             @endif
 
-            <x-booking.policy-box :rules="$rules" :supervision="$isLab" />
+            <x-booking.policy-box :rules="$rules" :supervision="$isLab" template />
 
             @if ($room && $canSubmit && $has('bookings.create'))
                 <section data-calendar-picker class="card-raised p-4 sm:p-5" aria-labelledby="pilihan-judul">

@@ -6,7 +6,7 @@
     <x-map.filter-bar :filters="$filters" :rules="$rules" :room-types="$roomTypes" :summary="$summary" :action="route('monitoring.index')" />
 
     Ini halaman PEMANTAUAN: tanggal hari ini boleh dipilih, durasi tidak dibatasi.
-    Aturan pengajuan (H-2, maks. 4 jam) hanya ditampilkan sebagai keterangan; validasinya di server saat pengajuan.
+    Aturan pengajuan (H-2, maks. 6 jam) hanya ditampilkan sebagai keterangan; validasinya di server saat pengajuan.
 --}}
 @props([
     'filters' => [],

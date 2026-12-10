@@ -72,7 +72,7 @@
             </div>
         </div>
         <p class="mt-3 text-xs text-slate-500">
-            Jam operasional 07.00–17.00, maksimal 4 jam per pengajuan. Kosongkan jam untuk melihat status sepanjang hari.
+            Jam operasional 07.00–17.00, maksimal {{ config('siperan.max_duration_hours') }} jam per pengajuan. Kosongkan jam untuk melihat status sepanjang hari.
         </p>
     </div>
 </form>

@@ -178,6 +178,11 @@
         {{-- Surat --}}
         <x-ui.card class="p-4 sm:p-5">
             <h2 class="font-display text-lg font-bold">Surat permohonan</h2>
+            <div class="mt-3 rounded-tile border-2 border-brand-200 bg-brand-50 p-3 sm:p-4">
+                <x-ui.button variant="secondary" size="sm" icon="document" :href="asset('templates/surat-permohonan.pdf')"
+                             download="Surat-Permohonan-Peminjaman-Ruangan.pdf">Unduh Template Surat Permohonan (PDF)</x-ui.button>
+                <p class="mt-2 text-xs text-ink-soft">Isi template, minta tanda tangan pemohon dan pembina/guru pendamping, lalu unggah kembali di bawah ini.</p>
+            </div>
             <x-ui.file-upload class="mt-4" name="letter_file" label="Berkas surat" :accept="$letterAccept" required
                               :hint="strtoupper(implode(', ', $letterTypes)) . '. Maksimal ' . str_replace('.', ',', (string) $letterMb) . ' MB.' . ($errors->any() ? ' Jika tadi sudah memilih berkas, pilih lagi sebelum mengirim.' : '')" />
         </x-ui.card>

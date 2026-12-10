@@ -44,7 +44,7 @@
                     </div>
                     <div class="rounded-xl bg-white/10 px-3 py-3 ring-1 ring-white/15">
                         <dt class="text-[11px] text-indigo-200">Durasi</dt>
-                        <dd class="mt-0.5 text-sm font-semibold">Maks. 4 jam</dd>
+                        <dd class="mt-0.5 text-sm font-semibold">Maks. {{ config('siperan.max_duration_hours') }} jam</dd>
                     </div>
                 </dl>
             </div>

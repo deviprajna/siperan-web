@@ -2,7 +2,7 @@
 //
 // BATAS TANGGUNG JAWAB: file ini hanya BANTUAN INPUT + tampilan.
 //  - Tanggal < H-2 dan hari yang ditandai server ("blocked") dinonaktifkan agar tidak bisa dipilih.
-//  - Jam dibatasi 07.00–17.00 dan durasi maksimal 4 jam (nilai dari server: rules).
+//  - Jam dibatasi 07.00–17.00 dan durasi maksimal 6 jam (nilai dari server: rules).
 //  - Status tiap slot ("ok", "type", "max_end") DIHITUNG SERVER. Di sini tidak ada pengecekan bentrok:
 //    jam akhir dibatasi memakai `max_end` yang dikirim server. Validasi akhir tetap di server saat submit.
 const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
