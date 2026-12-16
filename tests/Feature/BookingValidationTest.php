@@ -89,9 +89,9 @@ class BookingValidationTest extends TestCase
         $this->assertArrayHasKey('start_time', $errors);
     }
 
-    public function test_durasi_lebih_dari_4_jam_ditolak(): void
+    public function test_durasi_melebihi_batas_ditolak(): void
     {
-        $errors = $this->validate($this->valid(['start_time' => '08:00', 'end_time' => '13:00']));
+        $errors = $this->validate($this->valid(['start_time' => '08:00', 'end_time' => '15:00']));
 
         $this->assertArrayHasKey('end_time', $errors);
     }

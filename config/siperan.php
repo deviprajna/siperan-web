@@ -10,7 +10,7 @@ return [
 
     'min_days_before' => 2,
 
-    'max_duration_hours' => 4,
+    'max_duration_hours' => 6,
 
     'pending_expiry_days' => 5,
 
