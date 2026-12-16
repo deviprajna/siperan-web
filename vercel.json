@@ -15,6 +15,10 @@
       "dest": "/public/build/$1"
     },
     {
+      "src": "/templates/(.*)",
+      "dest": "/public/templates/$1"
+    },
+    {
       "src": "/favicon.ico",
       "dest": "/public/favicon.ico"
     },
